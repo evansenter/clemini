@@ -4,6 +4,11 @@ on:
   pull_request:
     types: [opened, synchronize]
 
+# Only review the latest push; a newer one cancels a review still running.
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 env:
   # Centralized prompt - edit in dotfiles repo, all repos pick up changes
   PROMPT_URL: https://raw.githubusercontent.com/evansenter/dotfiles/main/home/.claude/contrib/prompts/claude-review.md
@@ -51,4 +56,6 @@ jobs:
 
             Use the REPO and PR_NUMBER variables provided above.
           # Tools required by the centralized prompt (see contrib/prompts/claude-review.md)
-          claude_args: '--model opus --allowed-tools "Read,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh pr review:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh api:*)"'
+          # Model: pinned, because the action's "opus" alias can lag behind the newest Opus.
+          # Change it here when a newer one ships.
+          claude_args: '--model claude-opus-5-6 --allowed-tools "Read,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh pr review:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh api:*)"'
